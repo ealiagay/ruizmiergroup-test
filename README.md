@@ -70,4 +70,4 @@ Las comprobaciones de formato y código se ejecutan manualmente antes de subir c
 
 ## Uso de IA
 
-Usé Codex como apoyo para revisar la arquitectura, implementar y ajustar componentes y módulos, diagnosticar el despliegue y redactar la documentación. La habilidad de PDF ayudó a revisar el enunciado. Los cambios se verificaron con inspección del código, ESLint, Prettier, la compilación de Next.js y pruebas locales con PostgreSQL y Chrome mediante Playwright.
+Usé Codex como apoyo en el desarrollo, el despliegue y la documentación. Los cambios se verificaron con ESLint, Prettier, la compilación y pruebas locales del flujo de publicación con Playwright.

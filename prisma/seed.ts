@@ -2,6 +2,7 @@ import "dotenv/config";
 import { randomBytes, scryptSync } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
+import { seedProperties } from "./seed-properties";
 
 const roles = [
   { code: "AGENT", name: "Agente" },
@@ -51,6 +52,19 @@ async function main() {
     throw new Error("Define DATABASE_URL y SEED_USERS_PASSWORD en .env");
   }
 
+  const host = new URL(connectionString).hostname;
+  const localDatabase = host === "localhost" || host === "127.0.0.1";
+  const initialUsers = localDatabase
+    ? [
+        ...users,
+        {
+          name: "Administración",
+          lastName: "Demo",
+          email: "admin@example.com",
+          roleCode: "ADMIN",
+        },
+      ]
+    : users;
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
   });
@@ -70,6 +84,14 @@ async function main() {
       }
 
       const permissionIds = new Map<string, number>();
+
+      if (localDatabase) {
+        const adminRole = await tx.role.findUniqueOrThrow({
+          where: { code: "ADMIN" },
+          select: { id: true },
+        });
+        roleIds.set("ADMIN", adminRole.id);
+      }
 
       for (const entry of permissions) {
         const permission = await tx.permission.upsert({
@@ -106,23 +128,29 @@ async function main() {
         }
       }
 
-      for (const { roleCode, ...user } of users) {
+      for (const { roleCode, ...user } of initialUsers) {
         const salt = randomBytes(16).toString("hex");
         const hash = scryptSync(password, salt, 64).toString("hex");
+        const passwordHash = `scrypt:${salt}:${hash}`;
 
         await tx.user.upsert({
           where: { email: user.email },
           update: {},
           create: {
             ...user,
-            passwordHash: `scrypt:${salt}:${hash}`,
+            passwordHash,
             role: { connect: { code: roleCode } },
           },
         });
       }
+      const agent = await tx.user.findUniqueOrThrow({
+        where: { email: "agente@example.com" },
+        select: { id: true },
+      });
+      await seedProperties(tx, agent.id);
     });
 
-    console.log("Roles, permisos y usuarios de prueba cargados.");
+    console.log("Usuarios, permisos y propiedades de prueba cargados.");
   } finally {
     await prisma.$disconnect();
   }

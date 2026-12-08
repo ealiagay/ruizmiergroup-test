@@ -7,6 +7,7 @@ import { seedProperties } from "./seed-properties";
 const roles = [
   { code: "AGENT", name: "Agente" },
   { code: "SUPERVISOR", name: "Supervisor" },
+  { code: "ADMIN", name: "Administrador" },
 ];
 
 const permissions = [
@@ -16,6 +17,8 @@ const permissions = [
   { code: "properties-delete", name: "Eliminar propiedades" },
   { code: "properties-submit", name: "Enviar propiedades a revisión" },
   { code: "properties-review", name: "Revisar propiedades" },
+  { code: "categories-manage", name: "Administrar categorías" },
+  { code: "roles-manage", name: "Administrar roles y permisos" },
 ];
 
 const permissionsByRole: Record<string, string[]> = {
@@ -27,6 +30,7 @@ const permissionsByRole: Record<string, string[]> = {
     "properties-submit",
   ],
   SUPERVISOR: ["properties-read", "properties-review"],
+  ADMIN: ["categories-manage", "roles-manage"],
 };
 
 const users = [
@@ -84,14 +88,6 @@ async function main() {
       }
 
       const permissionIds = new Map<string, number>();
-
-      if (localDatabase) {
-        const adminRole = await tx.role.findUniqueOrThrow({
-          where: { code: "ADMIN" },
-          select: { id: true },
-        });
-        roleIds.set("ADMIN", adminRole.id);
-      }
 
       for (const entry of permissions) {
         const permission = await tx.permission.upsert({

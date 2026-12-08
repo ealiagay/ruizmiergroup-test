@@ -46,6 +46,12 @@ const users = [
     email: "supervisor@example.com",
     roleCode: "SUPERVISOR",
   },
+  {
+    name: "Administración",
+    lastName: "Demo",
+    email: "admin@example.com",
+    roleCode: "ADMIN",
+  },
 ];
 
 async function main() {
@@ -56,19 +62,6 @@ async function main() {
     throw new Error("Define DATABASE_URL y SEED_USERS_PASSWORD en .env");
   }
 
-  const host = new URL(connectionString).hostname;
-  const localDatabase = host === "localhost" || host === "127.0.0.1";
-  const initialUsers = localDatabase
-    ? [
-        ...users,
-        {
-          name: "Administración",
-          lastName: "Demo",
-          email: "admin@example.com",
-          roleCode: "ADMIN",
-        },
-      ]
-    : users;
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
   });
@@ -124,12 +117,12 @@ async function main() {
         }
       }
 
-      for (const { roleCode, ...user } of initialUsers) {
+      for (const { roleCode, ...user } of users) {
         const salt = randomBytes(16).toString("hex");
         const hash = scryptSync(password, salt, 64).toString("hex");
         const passwordHash = `scrypt:${salt}:${hash}`;
 
-        await tx.user.upsert({
+        const account = await tx.user.upsert({
           where: { email: user.email },
           update: {},
           create: {
@@ -137,7 +130,13 @@ async function main() {
             passwordHash,
             role: { connect: { code: roleCode } },
           },
+          select: { role: { select: { code: true } } },
         });
+        if (roleCode === "ADMIN" && account.role.code !== "ADMIN") {
+          throw new Error(
+            "El correo del administrador ya pertenece a una cuenta con otro rol.",
+          );
+        }
       }
       const agent = await tx.user.findUniqueOrThrow({
         where: { email: "agente@example.com" },

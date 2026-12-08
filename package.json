@@ -17,7 +17,11 @@
     "db:logs": "docker compose -f compose.postgres.yaml logs -f postgres",
     "db:studio": "prisma studio",
     "db:inspect": "prisma db pull --print",
-    "db:validate": "prisma validate"
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -42,6 +46,7 @@
     "prettier": "^3.10.2",
     "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "packageManager": "pnpm@11.25.0"

@@ -3,3 +3,5 @@ node_modules/
 .husky/_/
 next-env.d.ts
 pnpm-lock.yaml
+
+/generated/prisma/

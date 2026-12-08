@@ -24,6 +24,7 @@ model User {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   sessions     Session[]
+  properties   Property[]
 
   @@index([roleId])
 }
@@ -63,4 +64,48 @@ model Session {
   revokedAt        DateTime?
 
   @@index([userId])
+}
+
+enum PropertyStatus {
+  DRAFT
+  IN_REVIEW
+  RETURNED
+  APPROVED
+}
+
+model Category {
+  active     Boolean    @default(true)
+  id         Int        @id @default(autoincrement())
+  code       String     @unique
+  name       String
+  properties Property[]
+}
+
+model Property {
+  id               String         @id @default(uuid()) @db.Uuid
+  title            String         @db.VarChar(120)
+  description      String
+  city             String         @db.VarChar(80)
+  zone             String         @db.VarChar(100)
+  status           PropertyStatus @default(DRAFT)
+  imageUrl         String?
+  imagePublicId    String?
+  priceUsd         Decimal        @db.Decimal(14, 2)
+  priceBob         Decimal        @db.Decimal(18, 2)
+  exchangeRate     Decimal        @db.Decimal(12, 6)
+  exchangeRateDate DateTime       @db.Date
+  agentId          String         @db.Uuid
+  agent            User           @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  categoryId       Int
+  category         Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reviewNotes      String?
+  publishedAt      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  deletedAt DateTime?
+
+  @@index([agentId, updatedAt])
+  @@index([status, publishedAt])
+  @@index([categoryId])
 }

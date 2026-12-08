@@ -9,7 +9,12 @@
     "lint": "eslint",
     "prepare": "husky",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:up": "docker compose -f compose.postgres.yaml up -d --wait",
+    "db:down": "docker compose -f compose.postgres.yaml down",
+    "db:stop": "docker compose -f compose.postgres.yaml stop",
+    "db:status": "docker compose -f compose.postgres.yaml ps -a",
+    "db:logs": "docker compose -f compose.postgres.yaml logs -f postgres"
   },
   "dependencies": {
     "next": "16.5.0",
